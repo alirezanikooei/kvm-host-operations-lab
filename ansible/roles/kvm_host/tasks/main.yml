@@ -1,0 +1,76 @@
+- name: Require explicit target approval and supported platform
+  ansible.builtin.assert:
+    that:
+      - kvm_host_provision_approved | bool
+      - inventory_hostname != 'lab-hypervisor'
+      - (ansible_host | default('')) != 'lab-hypervisor'
+      - ansible_facts.hostname != 'lab-hypervisor'
+      - ansible_facts.distribution == 'Debian'
+      - ansible_facts.distribution_major_version == '13'
+      - ansible_facts.architecture == 'x86_64'
+      - ansible_facts.service_mgr == 'systemd'
+      - kvm_host_admin_user is match('^[a-z_][a-z0-9_-]{0,30}$')
+      - kvm_host_admin_user != 'root'
+      - (ansible_user | default('root')) != 'root'
+      - kvm_host_admin_keys | length > 0
+      - kvm_host_input_policy in ['drop', 'accept']
+      - kvm_host_libvirt_version is match('^[0-9]+[.][0-9]+[.][0-9]+$')
+      - kvm_host_journal_max is match('^[1-9][0-9]*[MG]$')
+      - kvm_host_chrony_pools | reject('match', '^[a-zA-Z0-9.-]+$') | list | length == 0
+      - kvm_host_chrony_pools | length > 0
+      - kvm_host_probe_targets | length <= 10
+      - kvm_host_expected_disks | reject('match', '^[a-zA-Z0-9_.-]+$') | list | length == 0
+      - kvm_host_expected_arrays | reject('match', '^md[0-9]+$') | list | length == 0
+      - kvm_host_expected_running_domains | reject('match', '^[a-zA-Z0-9_.-]+$') | list | length == 0
+
+- name: Read source address and server port of current SSH session
+  ansible.builtin.command: /usr/bin/printenv SSH_CONNECTION
+  become: false
+  register: kvm_host_ssh_connection
+  changed_when: false
+  check_mode: false
+
+- name: Verify management CIDRs include the current SSH peer
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -c
+      - |
+        import ipaddress, json, sys
+        management, scrape, targets, listen, ssh_port, node_port, virt_port, connection = json.load(sys.stdin)
+        peer, _, _, port = connection.split()
+        management = [ipaddress.ip_network(net, strict=True) for net in management]
+        scrape = [ipaddress.ip_network(net, strict=True) for net in scrape]
+        address = ipaddress.IPv4Address(listen)
+        for target in targets:
+            ipaddress.ip_address(target)
+        assert all(net.prefixlen for net in management + scrape), "Broad management/scrape CIDRs are forbidden"
+        assert any(ipaddress.ip_address(peer) in net for net in management), "Current SSH peer outside management CIDRs"
+        assert port == str(ssh_port), "SSH port differs from session port"
+        ports = {int(ssh_port), int(node_port), int(virt_port)}
+        assert len(ports) == 3 and all(1 <= item <= 65535 for item in ports), "Invalid or overlapping ports"
+        assert address.is_loopback or scrape, "Non-loopback metrics listener requires scrape CIDRs"
+    stdin: >-
+      {{ [kvm_host_management_cidrs, kvm_host_scrape_cidrs, kvm_host_probe_targets, kvm_host_metrics_address,
+          kvm_host_ssh_port, kvm_host_node_port, kvm_host_libvirt_port, kvm_host_ssh_connection.stdout] | to_json }}
+  when: not ansible_check_mode or kvm_host_ssh_connection.stdout | length > 0
+  check_mode: false
+  changed_when: false
+
+- name: Install Debian packages with service autostart suppressed for new packages
+  ansible.builtin.apt:
+    name: "{{ kvm_host_base_packages + ['prometheus-node-exporter=' ~ kvm_host_node_version_pattern] }}"
+    state: present
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 86400
+    policy_rc_d: 101
+
+- name: Configure administration and host services
+  ansible.builtin.import_tasks: host.yml
+
+- name: Configure the host firewall before opening monitoring listeners
+  ansible.builtin.import_tasks: firewall.yml
+
+- name: Configure libvirt and exporters
+  ansible.builtin.import_tasks: monitoring.yml

@@ -1,0 +1,9 @@
+[Unit]
+Description=Sample outbound ICMP loss every 30 seconds
+
+[Timer]
+OnCalendar=*-*-* *:*:00,30
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

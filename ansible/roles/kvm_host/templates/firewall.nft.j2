@@ -1,0 +1,20 @@
+destroy table inet kvm_lab_host
+table inet kvm_lab_host {
+    chain input {
+        type filter hook input priority filter; policy {{ kvm_host_input_policy }};
+        iifname "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+        ip protocol icmp accept
+        meta l4proto ipv6-icmp accept
+        udp sport 67 udp dport 68 accept
+        ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
+{% for cidr in kvm_host_management_cidrs %}
+        {{ 'ip6' if ':' in cidr else 'ip' }} saddr {{ cidr }} tcp dport {{ kvm_host_ssh_port }} accept
+{% endfor %}
+{% for cidr in kvm_host_scrape_cidrs %}
+        {{ 'ip6' if ':' in cidr else 'ip' }} saddr {{ cidr }} tcp dport { {{ kvm_host_node_port }}, {{ kvm_host_libvirt_port }} } accept
+{% endfor %}
+        tcp dport { {{ kvm_host_ssh_port }}, {{ kvm_host_node_port }}, {{ kvm_host_libvirt_port }} } drop
+    }
+}

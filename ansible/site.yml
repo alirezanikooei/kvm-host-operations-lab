@@ -1,0 +1,6 @@
+- name: Provision isolated Debian virtualization hosts
+  hosts: kvm_hosts
+  become: true
+  serial: 1
+  roles:
+    - kvm_host

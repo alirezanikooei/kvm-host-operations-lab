@@ -1,0 +1,8 @@
+/ansible/inventory/*local*
+/ansible/group_vars/*local*
+*.retry
+.env
+.venv/
+__pycache__/
+*.qcow2
+*.iso

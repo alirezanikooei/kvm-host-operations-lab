@@ -1,0 +1,13 @@
+# Inventory from Ansible. Set expected running state before planned guest stops.
+{% for device in kvm_host_expected_disks | unique %}
+kvm_lab_disk_expected{device="{{ device }}"} 1
+{% endfor %}
+{% for device in kvm_host_expected_arrays | unique %}
+kvm_lab_md_expected{device="{{ device }}"} 1
+{% endfor %}
+{% for domain in kvm_host_expected_running_domains | unique %}
+kvm_lab_domain_expected_running{domain="{{ domain }}"} 1
+{% endfor %}
+{% for target in kvm_host_probe_targets | unique %}
+kvm_lab_icmp_expected{target="{{ target }}"} 1
+{% endfor %}

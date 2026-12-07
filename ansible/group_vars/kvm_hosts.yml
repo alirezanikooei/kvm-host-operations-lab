@@ -1,0 +1,2 @@
+# Shared site policy can be defined here. Keep addresses and keys in a local inventory.
+kvm_host_admin_user: ops

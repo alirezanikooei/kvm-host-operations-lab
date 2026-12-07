@@ -1,0 +1,29 @@
+route:
+  receiver: nonpaging-test
+  group_by: [host, alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    - receiver: paging-test
+      matchers: ['severity="critical"']
+      group_wait: 10s
+      repeat_interval: 1h
+
+inhibit_rules:
+  - source_matchers: ['alertname="HostRaidUnavailable"']
+    target_matchers: ['alertname="HostRaidDegraded"']
+    equal: [host, device]
+  - source_matchers: ['alertname="HostMemoryStalled"']
+    target_matchers: ['alertname="HostMemoryPressure"']
+    equal: [host]
+  - source_matchers: ['alertname="HostMultiPathPacketLoss"']
+    target_matchers: ['alertname="HostPacketLoss"']
+    equal: [host]
+  - source_matchers: ['alertname="HostNodeTelemetryDown"']
+    target_matchers: ['alertname="HostLibvirtTelemetryDown"']
+    equal: [host]
+
+receivers:
+  - name: paging-test
+  - name: nonpaging-test

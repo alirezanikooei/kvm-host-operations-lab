@@ -1,0 +1,30 @@
+kvm_host_base_packages:
+  - chrony
+  - curl
+  - ethtool
+  - fping
+  - libvirt-clients
+  - libvirt-daemon-driver-qemu
+  - libvirt-daemon
+  - libvirt-daemon-driver-storage
+  - libvirt-daemon-log
+  - libvirt-daemon-lock
+  - mdadm
+  - nftables
+  - nvme-cli
+  - openssh-server
+  - ovmf
+  - qemu-system-x86
+  - qemu-utils
+  - smartmontools
+  - sudo
+  - sysstat
+kvm_host_libvirt_sockets:
+  - virtlogd.socket
+  - virtlockd.socket
+  - libvirtd.socket
+  - libvirtd-ro.socket
+kvm_host_textfile_dir: /var/lib/kvm-lab-metrics
+kvm_host_libvirt_asset: "prometheus-libvirt-exporter-{{ kvm_host_libvirt_version }}.linux-amd64"
+kvm_host_libvirt_release: "https://github.com/inovex/prometheus-libvirt-exporter/releases/download/v{{ kvm_host_libvirt_version }}"
+kvm_host_libvirt_binary: "/usr/local/lib/kvm-lab/{{ kvm_host_libvirt_asset }}/prometheus-libvirt-exporter"

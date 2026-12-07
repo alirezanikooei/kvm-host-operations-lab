@@ -1,0 +1,22 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:19090:9090"]
+    volumes:
+      - ../tests/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+    depends_on: [fixture, alertmanager]
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+    ports: ["127.0.0.1:19093:9093"]
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+  fixture:
+    image: python:3.13.5-alpine
+    command: ["python", "/app/fixture.py"]
+    volumes:
+      - ../tests/monitoring/fixture.py:/app/fixture.py:ro

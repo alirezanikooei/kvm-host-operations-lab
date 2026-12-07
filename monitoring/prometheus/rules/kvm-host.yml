@@ -1,0 +1,150 @@
+groups:
+  - name: kvm-host
+    rules:
+      - record: node:disk_read_latency_seconds:rate5m
+        expr: |
+          (rate(node_disk_read_time_seconds_total{job="node"}[5m])
+            / rate(node_disk_reads_completed_total{job="node"}[5m]))
+          and (increase(node_disk_reads_completed_total{job="node"}[5m]) >= 25)
+          and on(host, device) (kvm_lab_disk_expected{job="node"} == 1)
+      - record: node:disk_write_latency_seconds:rate5m
+        expr: |
+          (rate(node_disk_write_time_seconds_total{job="node"}[5m])
+            / rate(node_disk_writes_completed_total{job="node"}[5m]))
+          and (increase(node_disk_writes_completed_total{job="node"}[5m]) >= 25)
+          and on(host, device) (kvm_lab_disk_expected{job="node"} == 1)
+
+      - alert: HostDiskReadLatencyHigh
+        expr: node:disk_read_latency_seconds:rate5m > 0.020
+        for: 5m
+        labels: {severity: warning, signal: storage}
+        annotations:
+          summary: "Mean read latency above 20 ms on {{ $labels.host }} / {{ $labels.device }}"
+      - alert: HostDiskWriteLatencyHigh
+        expr: node:disk_write_latency_seconds:rate5m > 0.020
+        for: 5m
+        labels: {severity: warning, signal: storage}
+        annotations:
+          summary: "Mean write latency above 20 ms on {{ $labels.host }} / {{ $labels.device }}"
+
+      - alert: ExpectedDiskMissing
+        expr: |
+          (kvm_lab_disk_expected{job="node"} == 1)
+            unless on(host, device) node_disk_reads_completed_total{job="node"}
+        for: 2m
+        labels: {severity: warning, signal: storage}
+        annotations:
+          summary: "Expected disk {{ $labels.device }} absent on {{ $labels.host }}"
+
+      - alert: HostRaidDegraded
+        expr: |
+          (node_md_disks{job="node",state="active"} < ignoring(state) node_md_disks_required{job="node"})
+            and on(host, device) (node_md_state{job="node",state="active"} == 1)
+            and (node_md_disks{job="node",state="active"} > 0)
+        for: 2m
+        labels: {severity: warning, signal: raid}
+        annotations:
+          summary: "Active RAID {{ $labels.device }} has fewer members than configured on {{ $labels.host }}"
+      - alert: HostRaidUnavailable
+        expr: |
+          (kvm_lab_md_expected{job="node"} == 1)
+            unless on(host, device)
+            ((node_md_state{job="node",state="active"} == 1)
+              and on(host, device) (node_md_disks{job="node",state="active"} > 0))
+        for: 2m
+        labels: {severity: critical, signal: raid}
+        annotations:
+          summary: "Expected RAID {{ $labels.device }} appears unavailable on {{ $labels.host }}. Verify mdstat."
+
+      - alert: HostLoadHigh
+        expr: |
+          node_load5{job="node"} / ignoring(mode)
+            count without(cpu) (node_cpu_seconds_total{job="node",mode="idle"}) > 1.5
+        for: 10m
+        labels: {severity: warning, signal: load}
+        annotations:
+          summary: "Five-minute load normalized by logical CPUs exceeds 1.5 on {{ $labels.host }}"
+
+      - alert: HostMemoryPressure
+        expr: |
+          (node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"} < 0.10)
+            and ((rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m]) > 0.10)
+              or (rate(node_vmstat_pswpin{job="node"}[5m]) + rate(node_vmstat_pswpout{job="node"}[5m]) > 100)
+        for: 5m
+        labels: {severity: warning, signal: memory}
+        annotations:
+          summary: "Low available memory with reclaim stalls or swap activity on {{ $labels.host }}"
+      - alert: HostMemoryStalled
+        expr: rate(node_pressure_memory_stalled_seconds_total{job="node"}[5m]) > 0.15
+        for: 3m
+        labels: {severity: critical, signal: memory}
+        annotations:
+          summary: "Full memory stall above 15% on {{ $labels.host }}"
+
+      - alert: ExpectedVmUnavailable
+        expr: |
+          (
+            (kvm_lab_domain_expected_running{job="node"} == 1)
+            unless on(host, domain)
+              ((libvirt_domain_info_state{job="libvirt"} == 1)
+                or (libvirt_domain_info_state{job="libvirt"} == 2))
+          )
+          and on(host) (up{job="libvirt"} == 1)
+          and on(host) (libvirt_up{job="libvirt"} == 1)
+          and on(host) libvirt_domains{job="libvirt"}
+          unless on(host, domain) (libvirt_domain_timed_out{job="libvirt"} == 1)
+        for: 3m
+        labels: {severity: critical, signal: vm}
+        annotations:
+          summary: "Expected running guest {{ $labels.domain }} unavailable on {{ $labels.host }}"
+          description: "Inspect libvirt state and reason for pause, shutdown, crash or missing definition."
+
+      - alert: HostPacketLoss
+        expr: |
+          (avg_over_time(kvm_lab_icmp_loss_ratio{job="node"}[3m]) >= 0.20)
+            and (time() - kvm_lab_icmp_sample_unixtime{job="node"} < 90)
+            and on(host, target) (kvm_lab_icmp_expected{job="node"} == 1)
+        for: 3m
+        labels: {severity: warning, signal: network}
+        annotations:
+          summary: "Host {{ $labels.host }} reports sustained ICMP loss to {{ $labels.target }}"
+      - alert: HostMultiPathPacketLoss
+        expr: |
+          count by(host) (
+            (avg_over_time(kvm_lab_icmp_loss_ratio{job="node"}[3m]) >= 0.50)
+              and (time() - kvm_lab_icmp_sample_unixtime{job="node"} < 90)
+              and on(host, target) (kvm_lab_icmp_expected{job="node"} == 1)
+          ) >= 2
+        for: 3m
+        labels: {severity: critical, signal: network}
+        annotations:
+          summary: "Host {{ $labels.host }} reports severe ICMP loss to multiple targets"
+      - alert: HostIcmpProbeMissing
+        expr: |
+          (kvm_lab_icmp_expected{job="node"} == 1)
+            unless on(host, target) (time() - kvm_lab_icmp_sample_unixtime{job="node"} < 90)
+        for: 2m
+        labels: {severity: warning, signal: telemetry}
+        annotations:
+          summary: "ICMP probe stale or missing for {{ $labels.host }} / {{ $labels.target }}"
+
+      - alert: HostNodeTelemetryDown
+        expr: up{job="node"} == 0
+        for: 2m
+        labels: {severity: critical, signal: telemetry}
+        annotations:
+          summary: "Node scrape down on {{ $labels.host }}. Check reachability and exporter."
+      - alert: HostLibvirtTelemetryDown
+        expr: |
+          (up{job="libvirt"} == 0)
+            or ((up{job="libvirt"} == 1) unless on(host) ((libvirt_up{job="libvirt"} == 1) and libvirt_domains{job="libvirt"}))
+        for: 2m
+        labels: {severity: warning, signal: telemetry}
+        annotations:
+          summary: "Libvirt scrape or backend down on {{ $labels.host }}"
+      - alert: HostLibvirtDomainScrapeTimedOut
+        expr: libvirt_domain_timed_out{job="libvirt"} == 1
+        for: 3m
+        labels: {severity: warning, signal: telemetry}
+        annotations:
+          summary: "Libvirt scrape timed out for {{ $labels.host }} / {{ $labels.domain }}"

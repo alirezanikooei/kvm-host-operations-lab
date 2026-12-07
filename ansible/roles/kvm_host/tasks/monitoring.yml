@@ -1,0 +1,151 @@
+- name: Create dedicated service groups
+  ansible.builtin.group:
+    name: "{{ item }}"
+    system: true
+  loop: [kvm-lab-node, kvm-lab-libvirt, kvm-lab-probe]
+
+- name: Create dedicated unprivileged service users
+  ansible.builtin.user:
+    name: "{{ item }}"
+    group: "{{ item }}"
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+  loop: [kvm-lab-node, kvm-lab-libvirt, kvm-lab-probe]
+
+- name: Create managed directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default('root') }}"
+    group: root
+    mode: '0755'
+  loop:
+    - {path: /etc/systemd/system/libvirtd-ro.socket.d}
+    - {path: /etc/systemd/system/libvirtd.socket.d}
+    - {path: /usr/local/lib/kvm-lab}
+    - {path: /var/cache/kvm-lab}
+    - {path: "{{ kvm_host_textfile_dir }}"}
+    - {path: "{{ kvm_host_textfile_dir }}/probe", owner: kvm-lab-probe}
+
+- name: Restrict the read-only libvirt socket to the exporter group
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/libvirtd-ro.socket.d/60-kvm-lab.conf
+    content: |
+      [Socket]
+      SocketGroup=kvm-lab-libvirt
+      SocketMode=0660
+    mode: '0644'
+  register: kvm_host_readonly_socket
+  notify: Restart read-only libvirt socket
+
+- name: Restrict the read-write socket to privileged operators
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/libvirtd.socket.d/60-kvm-lab.conf
+    content: |
+      [Socket]
+      SocketGroup=root
+      SocketMode=0600
+    mode: '0644'
+  register: kvm_host_readwrite_socket
+  notify: Restart read-write libvirt socket
+
+- name: Use filesystem authorization on the dedicated read-only socket
+  ansible.builtin.lineinfile:
+    path: /etc/libvirt/libvirtd.conf
+    regexp: '^\s*#?\s*auth_unix_ro\s*='
+    line: 'auth_unix_ro = "none"'
+  notify: Restart libvirt daemon
+
+- name: Disable libvirt TCP and TLS sockets for this local-only host
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+    masked: true
+  loop: [libvirtd-tcp.socket, libvirtd-tls.socket]
+
+- name: Enable local libvirt sockets
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    daemon_reload: "{{ (kvm_host_readonly_socket.changed or kvm_host_readwrite_socket.changed) and ansible_loop.first }}"
+    state: started
+    enabled: true
+  loop: "{{ kvm_host_libvirt_sockets }}"
+  loop_control:
+    extended: true
+
+- name: Apply socket permissions before starting the exporter
+  ansible.builtin.meta: flush_handlers
+
+- name: Disable the unconfigured packaged node exporter unit
+  ansible.builtin.systemd_service:
+    name: prometheus-node-exporter.service
+    state: stopped
+    enabled: false
+
+- name: Download the maintained libvirt exporter archive with release checksum
+  ansible.builtin.get_url:
+    url: "{{ kvm_host_libvirt_release }}/{{ kvm_host_libvirt_asset }}.tar.gz"
+    checksum: "sha256:{{ kvm_host_libvirt_release }}/prometheus-libvirt-exporter-{{ kvm_host_libvirt_version }}_checksums.txt"
+    dest: "/var/cache/kvm-lab/{{ kvm_host_libvirt_asset }}.tar.gz"
+    mode: '0644'
+
+- name: Extract verified exporter to its versioned directory
+  ansible.builtin.unarchive:
+    src: "/var/cache/kvm-lab/{{ kvm_host_libvirt_asset }}.tar.gz"
+    dest: /usr/local/lib/kvm-lab
+    remote_src: true
+    owner: root
+    group: root
+  notify: Restart libvirt exporter
+
+- name: Publish expected device, array, guest and probe inventory
+  ansible.builtin.template:
+    src: expected.prom.j2
+    dest: "{{ kvm_host_textfile_dir }}/expected.prom"
+    mode: '0644'
+
+- name: Install the ICMP collector
+  ansible.builtin.copy:
+    src: icmp-probe.py
+    dest: /usr/local/lib/kvm-lab/icmp-probe.py
+    mode: '0644'
+
+- name: Install probe target list
+  ansible.builtin.copy:
+    dest: /etc/kvm-lab-probe-targets.json
+    content: "{{ kvm_host_probe_targets | unique | list | to_nice_json }}\n"
+    mode: '0644'
+
+- name: Install dedicated service units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: '0644'
+  loop:
+    - kvm-lab-node-exporter.service
+    - kvm-lab-libvirt-exporter.service
+    - kvm-lab-probe.service
+    - kvm-lab-probe.timer
+  register: kvm_host_monitor_units
+
+- name: Load modified service definitions
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: kvm_host_monitor_units.changed
+
+- name: Enable and apply exporter units
+  ansible.builtin.systemd_service:
+    name: "{{ item.item }}"
+    enabled: true
+    state: "{{ 'restarted' if item.changed else 'started' }}"
+  loop: "{{ kvm_host_monitor_units.results[:2] }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Enable the bounded ICMP collection timer
+  ansible.builtin.systemd_service:
+    name: kvm-lab-probe.timer
+    enabled: true
+    state: "{{ 'restarted' if kvm_host_monitor_units.results[3].changed else 'started' }}"

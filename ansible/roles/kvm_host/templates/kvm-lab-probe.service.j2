@@ -1,0 +1,17 @@
+[Unit]
+Description=Measure host-to-target ICMP packet loss
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=kvm-lab-probe
+Group=kvm-lab-probe
+ExecStart=/usr/bin/python3 /usr/local/lib/kvm-lab/icmp-probe.py /etc/kvm-lab-probe-targets.json {{ kvm_host_textfile_dir }}/probe/icmp.prom
+TimeoutStartSec=20s
+Environment=LC_ALL=C
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={{ kvm_host_textfile_dir }}/probe

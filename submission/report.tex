@@ -1,0 +1,30 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm,top=21mm,bottom=19mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Sans}
+\setmonofont[Scale=0.89]{Liberation Mono}
+\usepackage{parskip,microtype,enumitem,xcolor,fancyhdr,titlesec,hyperref}
+\usepackage{markdown}
+\definecolor{navy}{HTML}{14223A}
+\definecolor{teal}{HTML}{125C65}
+\definecolor{muted}{HTML}{475A76}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textcolor{muted}{KVM HOST OPERATIONS LAB}}
+\fancyfoot[L]{\footnotesize\textcolor{muted}{COMPUTE RELIABILITY}}
+\fancyfoot[R]{\footnotesize\textcolor{muted}{\thepage}}
+\renewcommand\headrulewidth{0.3pt}
+\titleformat{\section}{\Huge\bfseries\color{navy}}{}{0em}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{}{0em}{}
+\titlespacing*{\section}{0pt}{0pt}{8pt}
+\titlespacing*{\subsection}{0pt}{13pt}{4pt}
+\setlist{leftmargin=*,itemsep=2pt,topsep=2pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+ \raggedright
+\begin{document}
+\markdownInput{report-first.md}
+\newpage
+\markdownInput{report-second.md}
+\end{document}

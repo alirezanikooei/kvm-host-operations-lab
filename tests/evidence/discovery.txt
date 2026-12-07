@@ -1,0 +1,29 @@
+2026-12-07T19:42:44Z
+
+$ ssh -F ~/.ssh/config -o BatchMode=yes -o ConnectTimeout=8 lab-hypervisor true
+socket: Operation not permitted
+ssh: connect to host [redacted] port 22: failure
+
+$ virt-host-validate qemu (controller sandbox)
+  QEMU: Checking for hardware virtualization                                 : PASS
+ (VMX)
+  QEMU: Checking if device '/dev/kvm' exists                                 : FAIL (Check that the 'kvm-intel' or 'kvm-amd' modules are loaded & the BIOS has enabled virtualization)
+  QEMU: Checking if device '/dev/vhost-net' exists                           : WARN (Load the 'vhost_net' module to improve performance of virtio networking)
+  QEMU: Checking if device '/dev/net/tun' exists                             : FAIL (Load the 'tun' module to enable networking for QEMU guests)
+  QEMU: Checking for cgroup 'cpu' controller support                         : PASS
+
+  QEMU: Checking for cgroup 'cpuacct' controller support                     : PASS
+
+  QEMU: Checking for cgroup 'cpuset' controller support                      : PASS
+
+  QEMU: Checking for cgroup 'memory' controller support                      : PASS
+
+  QEMU: Checking for cgroup 'devices' controller support                     : WARN (Controller 'devices' not available for unprivileged users)
+  QEMU: Checking for cgroup 'blkio' controller support                       : PASS
+
+  QEMU: Checking for device assignment IOMMU support                         : PASS
+ (DMAR)
+  QEMU: Checking if IOMMU is enabled by kernel                               : PASS
+
+  QEMU: Checking for secure guest support                                    : WARN (None of SEV, SEV-ES, SEV-SNP, TDX available)
+virt-host-validate exit: 1

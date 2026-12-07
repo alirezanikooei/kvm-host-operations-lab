@@ -1,0 +1,34 @@
+- name: Restart journald
+  ansible.builtin.systemd_service:
+    name: systemd-journald.service
+    state: restarted
+
+- name: Restart chrony
+  ansible.builtin.systemd_service:
+    name: chrony.service
+    state: restarted
+
+- name: Reload host firewall
+  ansible.builtin.systemd_service:
+    name: kvm-lab-firewall.service
+    state: reloaded
+
+- name: Restart read-only libvirt socket
+  ansible.builtin.systemd_service:
+    name: libvirtd-ro.socket
+    state: restarted
+
+- name: Restart read-write libvirt socket
+  ansible.builtin.systemd_service:
+    name: libvirtd.socket
+    state: restarted
+
+- name: Restart libvirt daemon
+  ansible.builtin.systemd_service:
+    name: libvirtd.service
+    state: restarted
+
+- name: Restart libvirt exporter
+  ansible.builtin.systemd_service:
+    name: kvm-lab-libvirt-exporter.service
+    state: restarted

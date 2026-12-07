@@ -1,0 +1,43 @@
+2026-12-07T19:42:44Z
+
+$ ansible-playbook --syntax-check
+/usr/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+playbook: ansible/site.yml
+syntax check exit: 0
+
+$ Strict PyYAML parse of all YAML files
+Parsed 18 YAML files without duplicate keys.
+strict YAML parse exit: 0
+
+$ bash -n for each shell script
+shell syntax exit: 0
+
+$ python3 -m unittest discover -s tests/monitoring -v
+test_failed_target_is_not_published_as_packet_loss (test_probe.ProbeTest.test_failed_target_is_not_published_as_packet_loss) ... simulated fping error
+ok
+test_incomplete_probe_is_an_error (test_probe.ProbeTest.test_incomplete_probe_is_an_error) ... ok
+test_partial_loss (test_probe.ProbeTest.test_partial_loss) ... ok
+test_unreachable (test_probe.ProbeTest.test_unreachable) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+probe tests exit: 0
+
+$ docker compose -f monitoring/docker-compose.test.yml config --quiet
+compose config exit: 0
+
+$ tests/monitoring/verify.sh
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+runtime fixture exit: 1
+
+$ command -v provisioning and monitoring linters
+ansible-lint is unavailable
+yamllint is unavailable
+promtool is unavailable
+amtool is unavailable
+gitleaks is unavailable

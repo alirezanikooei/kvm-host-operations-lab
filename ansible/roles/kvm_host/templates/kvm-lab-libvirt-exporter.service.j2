@@ -1,0 +1,20 @@
+[Unit]
+Description=KVM Lab libvirt exporter
+After=libvirtd-ro.socket kvm-lab-firewall.service network-online.target
+Wants=network-online.target
+Requires=libvirtd-ro.socket kvm-lab-firewall.service
+
+[Service]
+User=kvm-lab-libvirt
+Group=kvm-lab-libvirt
+ExecStart={{ kvm_host_libvirt_binary }} --libvirt.uri=/run/libvirt/libvirt-sock-ro --web.listen-address={{ kvm_host_metrics_address }}:{{ kvm_host_libvirt_port }} --web.health-path=/health
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

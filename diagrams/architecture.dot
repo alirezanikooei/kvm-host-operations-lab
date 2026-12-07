@@ -1,0 +1,49 @@
+digraph regional_ha {
+  graph [bgcolor="#F2F5FA", pad=0.28, nodesep=0.50, ranksep=0.59,
+    fontname="DejaVu Sans", fontsize=24, labelloc=t, label="Regional VPS platform  •  Ceph RBD",
+    fontcolor="#14223A", splines=polyline, compound=true]
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12,
+    color="#9AAAC1", fillcolor="white", fontcolor="#14223A", margin="0.17,0.10"]
+  edge [fontname="DejaVu Sans", fontsize=10, color="#4B6485", fontcolor="#3E5574", arrowsize=0.7]
+
+  tenant [label="Tenant ingress / egress\nRedundant routed fabric", fillcolor="#E6F2FF"]
+  monitor [label="Prometheus + Alertmanager\nHost, VM and external service probes", fillcolor="#E6F2FF"]
+  control [label="HA control plane\nScheduler + reconciler\nPostgreSQL ownership • MongoDB support", fillcolor="#E6F2FF"]
+  fence [label="Dedicated BMC network\nPower fence + confirm off", fillcolor="#FFEADC", color="#B7643E"]
+  backup [label="Off-region backup\nIndependent credentials + retention", fillcolor="#E7F4E9", color="#56946C"]
+
+  subgraph cluster_compute {
+    label="Compute tier  ·  Six Debian KVM hosts"
+    style="rounded,filled"; color="#A3B8D6"; fillcolor="#E6EDF8"; fontsize=15
+    c1 [label="Rack A · 2 compute\nQEMU / libvirt"]
+    c2 [label="Rack B · 2 compute\nQEMU / libvirt"]
+    c3 [label="Rack C · 2 compute\nQEMU / libvirt"]
+    {rank=same; c1; c2; c3}
+  }
+
+  public [label="Ceph public / client fabric   •   librbd → MONs and OSDs", fillcolor="#D9F3F0", color="#559690"]
+  quorum [label="MON quorum 2 / 3\nOne MON per rack • MGR active + standby", fillcolor="#D9F3F0", color="#559690"]
+
+  subgraph cluster_storage {
+    label="Storage tier  ·  Three replicas, min_size 2  ·  CRUSH rack failure domain"
+    labelloc=b
+    style="rounded,filled"; color="#8EBDB7"; fillcolor="#E2F2EE"; fontsize=15
+    s1 [label="Rack A · 2 storage nodes\nNVMe BlueStore OSDs"]
+    s2 [label="Rack B · 2 storage nodes\nNVMe BlueStore OSDs"]
+    s3 [label="Rack C · 2 storage nodes\nNVMe BlueStore OSDs"]
+    {rank=same; s1; s2; s3}
+    replication [label="Ceph cluster fabric   •   OSD replication, recovery and backfill", fillcolor="#D9F3F0", color="#559690"]
+    {s1 s2 s3} -> replication [dir=none,color="#458A82"]
+  }
+
+  {rank=same; tenant; monitor; control; fence}
+  tenant -> c1 [label="Tenant network",dir=both]
+  monitor -> c2 [label="Scrapes"]
+  control -> c3 [label="Management / placement"]
+  control -> fence [label="Fence request",color="#A5502E"]
+  fence -> c3 [label="BMC across all racks",color="#A5502E"]
+  {c1 c2 c3} -> public [color="#458A82"]
+  public -> quorum [color="#458A82"]
+  public -> {s1 s2 s3} [color="#458A82"]
+  s3 -> backup [label="Backup data and VM metadata",color="#458056",style=dashed]
+}

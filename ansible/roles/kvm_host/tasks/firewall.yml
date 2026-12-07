@@ -1,0 +1,30 @@
+- name: Install host-input firewall transaction
+  ansible.builtin.template:
+    src: firewall.nft.j2
+    dest: /etc/kvm-lab-host.nft
+    mode: '0644'
+    validate: /usr/sbin/nft --check --file %s
+  notify: Reload host firewall
+
+- name: Install dedicated firewall loader
+  ansible.builtin.copy:
+    src: kvm-lab-firewall.service
+    dest: /etc/systemd/system/kvm-lab-firewall.service
+    mode: '0644'
+  notify: Reload host firewall
+  register: kvm_host_firewall_unit
+
+- name: Disable generic nftables boot loader on this fresh host
+  ansible.builtin.systemd_service:
+    name: nftables.service
+    enabled: false
+
+- name: Enable the host firewall
+  ansible.builtin.systemd_service:
+    name: kvm-lab-firewall.service
+    state: started
+    enabled: true
+    daemon_reload: "{{ kvm_host_firewall_unit.changed }}"
+
+- name: Apply pending firewall policy before starting exporters
+  ansible.builtin.meta: flush_handlers

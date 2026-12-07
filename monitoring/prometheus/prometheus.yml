@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [127.0.0.1:9093]
+
+rule_files:
+  - rules/kvm-host.yml
+
+scrape_configs:
+  - job_name: node
+    static_configs:
+      - targets: [127.0.0.1:9100]
+        labels:
+          host: kvm-lab-debian13-test
+  - job_name: libvirt
+    static_configs:
+      - targets: [127.0.0.1:9177]
+        labels:
+          host: kvm-lab-debian13-test
