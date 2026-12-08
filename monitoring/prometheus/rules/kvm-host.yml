@@ -40,7 +40,7 @@ groups:
         expr: |
           (node_md_disks{job="node",state="active"} < ignoring(state) node_md_disks_required{job="node"})
             and on(host, device) (node_md_state{job="node",state="active"} == 1)
-            and (node_md_disks{job="node",state="active"} > 0)
+            and on(host, device) (node_md_disks{job="node",state="active"} > 0)
         for: 2m
         labels: {severity: warning, signal: raid}
         annotations:
@@ -69,7 +69,7 @@ groups:
         expr: |
           (node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"} < 0.10)
             and ((rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m]) > 0.10)
-              or (rate(node_vmstat_pswpin{job="node"}[5m]) + rate(node_vmstat_pswpout{job="node"}[5m]) > 100)
+              or (rate(node_vmstat_pswpin{job="node"}[5m]) + rate(node_vmstat_pswpout{job="node"}[5m]) > 100))
         for: 5m
         labels: {severity: warning, signal: memory}
         annotations:

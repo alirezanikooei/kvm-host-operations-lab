@@ -31,7 +31,7 @@ Target **RPO 0 for durable writes during a single in-scope compute failure** if 
 
 ## Capacity, maintenance and backups
 
-Six nodes × 4 × 7.68 TB = 184.32 TB raw decimal. Three replicas give 61.44 TB nominal before reserve and metadata. A 60% raw operating cap budgets about 36.9 TB logical. After a same-size node loss and complete rebuild, average surviving utilization is about 72%, with higher pressure in the affected rack. Validate per-OSD fullness/skew, rack-local healing headroom and recovery IOPS. Thin provisioning and snapshots count against a real growth budget.
+Six nodes × 4 × 7.68 TB = 184.32 TB raw decimal. Three replicas give 61.44 TB nominal before reserve and metadata. A 40% raw operating cap budgets about 24.6 TB of logical data, including snapshot growth. All 24.6 TB must still fit in the affected rack after it loses one storage node. That leaves one 30.72 TB node at roughly 80% utilization before metadata and placement skew. The surviving cluster average would be roughly 48%, so the rack's recovery capacity sets the tighter limit. Validate per-OSD fullness, recovery IOPS and nearfull/backfill thresholds before adopting that cap. Add a third storage node per rack if growth or recovery bandwidth warrants it.
 
 Mirror data for availability. Keep encrypted, versioned off-cluster backups under separate credentials and retention/immutability policies. Use guest quiescing or application-native backups with log/PITR where appropriate. Archive VM definitions, identity metadata and recovery dependencies. Periodically restore into isolation and test data integrity, boot, networking and throughput. A retained snapshot shares failure and administrative domains with the live cluster.
 

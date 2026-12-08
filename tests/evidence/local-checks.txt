@@ -1,20 +1,26 @@
-2026-12-07T19:42:44Z
-
-$ ansible-playbook --syntax-check
-/usr/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-08T14:07:58Z
+/tmp/kvm-lab-validation-tools/venv/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
   from cryptography.hazmat.primitives.asymmetric.dsa import (
 
 playbook: ansible/site.yml
-syntax check exit: 0
+/tmp/kvm-lab-validation-tools/venv/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: oneline has been deprecated. Use another callback plugin, or vendor and/or move the oneline callback to a collection. This feature will be removed from ansible-core version 2.23.
+Origin: <unknown>
 
-$ Strict PyYAML parse of all YAML files
-Parsed 18 YAML files without duplicate keys.
-strict YAML parse exit: 0
+oneline
 
-$ bash -n for each shell script
-shell syntax exit: 0
+[DEPRECATION WARNING]: tree has been deprecated. Use another callback plugin, or vendor and/or move the tree callback to a collection. This feature will be removed from ansible-core version 2.23.
+Origin: <unknown>
 
-$ python3 -m unittest discover -s tests/monitoring -v
+tree
+
+[WARNING]: Falling back to Ansible unique filter as Jinja2 one failed: 'ansible_user' is undefined
+
+Passed: 0 failure(s), 0 warning(s) in 8 files processed of 8 encountered. Profile 'basic' was required, but 'production' profile passed.
+Yamllint passed.
+Bash syntax checks passed.
 test_failed_target_is_not_published_as_packet_loss (test_probe.ProbeTest.test_failed_target_is_not_published_as_packet_loss) ... simulated fping error
 ok
 test_incomplete_probe_is_an_error (test_probe.ProbeTest.test_incomplete_probe_is_an_error) ... ok
@@ -25,19 +31,4 @@ test_unreachable (test_probe.ProbeTest.test_unreachable) ... ok
 Ran 4 tests in 0.002s
 
 OK
-probe tests exit: 0
-
-$ docker compose -f monitoring/docker-compose.test.yml config --quiet
-compose config exit: 0
-
-$ tests/monitoring/verify.sh
-permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
-permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
-runtime fixture exit: 1
-
-$ command -v provisioning and monitoring linters
-ansible-lint is unavailable
-yamllint is unavailable
-promtool is unavailable
-amtool is unavailable
-gitleaks is unavailable
+Compose configuration passed.

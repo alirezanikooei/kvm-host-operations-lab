@@ -1,0 +1,17 @@
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/kvm-host.yml
+  SUCCESS: 17 rules found
+
+Checking /etc/prometheus/rules/kvm-host.yml
+  SUCCESS: 17 rules found
+
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 4 inhibit rules
+ - 2 receivers
+ - 0 templates

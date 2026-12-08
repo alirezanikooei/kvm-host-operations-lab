@@ -33,7 +33,7 @@ ansible-lint ansible/site.yml
 tests/monitoring/verify.sh
 ```
 
-The isolated test stack shares the actual production rules file and holds the same alert durations. Simulated metrics describe one degraded array and one intentionally simulated unexpectedly stopped guest. The script queries both APIs and tears down the test containers and dedicated volumes. Separate test and production labels and targets. [Exporter contracts and alert policy](monitoring/exporters/README.md)
+The isolated test stack shares the actual production rules file and holds the same alert durations. Simulated metrics describe one degraded array and one intentionally simulated unexpectedly stopped guest. The script queries both APIs and tears down the test containers and dedicated volumes. To capture the running Alertmanager UI as well, install Selenium, Firefox and geckodriver, then set `KVM_LAB_CAPTURE_SCREENSHOT=1`. Separate test and production labels and targets. [Exporter contracts and alert policy](monitoring/exporters/README.md)
 
 ## Reports and evidence
 

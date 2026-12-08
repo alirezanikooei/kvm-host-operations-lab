@@ -1,0 +1,159 @@
+/tmp/kvm-lab-validation-tools/venv/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Provision isolated Debian virtualization hosts] **************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Require explicit target approval and supported platform] ******
+ok: [kvm-lab-debian13-test] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [kvm_host : Read source address and server port of current SSH session] ***
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Verify management CIDRs include the current SSH peer] *********
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Install Debian packages with service autostart suppressed for new packages] ***
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Create administrative account] ********************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Authorize administrative public keys] *************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: Importing 'to_native' from 'ansible.module_utils._text' is deprecated. This feature will be removed from ansible-core version 2.24. Use ansible.module_utils.common.text.converters instead.
+[DEPRECATION WARNING]: The `ansible.module_utils.six` module is deprecated. This feature will be removed from ansible-core version 2.24. Use the Python standard library equivalent instead.
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Grant sudo to the key-authenticated operator] *****************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Save existing managed SSH configuration for rollback] *********
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Read existing managed SSH configuration] **********************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Stage early SSH drop-in] **************************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Validate complete SSH configuration] **************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Verify effective policy for bootstrap and new administrator] ***
+ok: [kvm-lab-debian13-test] => (item=debian)
+ok: [kvm-lab-debian13-test] => (item=ops)
+
+TASK [kvm_host : Reload SSH without terminating existing sessions] *************
+skipping: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Create service configuration directories] *********************
+ok: [kvm-lab-debian13-test] => (item=/etc/systemd/journald.conf.d)
+ok: [kvm-lab-debian13-test] => (item=/var/log/journal)
+
+TASK [kvm_host : Configure persistent bounded journald storage] ****************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Configure chrony as an NTP client] ****************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Ensure chrony is active] **************************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Restrict kernel pointers in unprivileged output] **************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Install host-input firewall transaction] **********************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Install dedicated firewall loader] ****************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Disable generic nftables boot loader on this fresh host] ******
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Enable the host firewall] *************************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Apply pending firewall policy before starting exporters] ******
+
+TASK [kvm_host : Create dedicated service groups] ******************************
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-node)
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-libvirt)
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-probe)
+
+TASK [kvm_host : Create dedicated unprivileged service users] ******************
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-node)
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-libvirt)
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-probe)
+
+TASK [kvm_host : Create managed directories] ***********************************
+ok: [kvm-lab-debian13-test] => (item={'path': '/etc/systemd/system/libvirtd-ro.socket.d'})
+ok: [kvm-lab-debian13-test] => (item={'path': '/etc/systemd/system/libvirtd.socket.d'})
+ok: [kvm-lab-debian13-test] => (item={'path': '/usr/local/lib/kvm-lab'})
+ok: [kvm-lab-debian13-test] => (item={'path': '/var/cache/kvm-lab'})
+ok: [kvm-lab-debian13-test] => (item={'path': '/var/lib/kvm-lab-metrics'})
+ok: [kvm-lab-debian13-test] => (item={'path': '/var/lib/kvm-lab-metrics/probe', 'owner': 'kvm-lab-probe'})
+
+TASK [kvm_host : Restrict the read-only libvirt socket to the exporter group] ***
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Restrict the read-write socket to privileged operators] *******
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Use filesystem authorization on the dedicated read-only socket] ***
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Disable libvirt TCP and TLS sockets for this local-only host] ***
+ok: [kvm-lab-debian13-test] => (item=libvirtd-tcp.socket)
+ok: [kvm-lab-debian13-test] => (item=libvirtd-tls.socket)
+
+TASK [kvm_host : Enable local libvirt sockets] *********************************
+ok: [kvm-lab-debian13-test] => (item=virtlogd.socket)
+ok: [kvm-lab-debian13-test] => (item=virtlockd.socket)
+ok: [kvm-lab-debian13-test] => (item=libvirtd.socket)
+ok: [kvm-lab-debian13-test] => (item=libvirtd-ro.socket)
+
+TASK [kvm_host : Apply socket permissions before starting the exporter] ********
+
+TASK [kvm_host : Disable the unconfigured packaged node exporter unit] *********
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Download the maintained libvirt exporter archive with release checksum] ***
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Extract verified exporter to its versioned directory] *********
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Publish expected device, array, guest and probe inventory] ****
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Install the ICMP collector] ***********************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Install probe target list] ************************************
+ok: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Install dedicated service units] ******************************
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-node-exporter.service)
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-libvirt-exporter.service)
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-probe.service)
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-probe.timer)
+
+TASK [kvm_host : Load modified service definitions] ****************************
+skipping: [kvm-lab-debian13-test]
+
+TASK [kvm_host : Enable and apply exporter units] ******************************
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-node-exporter.service)
+ok: [kvm-lab-debian13-test] => (item=kvm-lab-libvirt-exporter.service)
+
+TASK [kvm_host : Enable the bounded ICMP collection timer] *********************
+ok: [kvm-lab-debian13-test]
+
+PLAY RECAP *********************************************************************
+kvm-lab-debian13-test       : ok=39   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
