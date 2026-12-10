@@ -1,0 +1,27 @@
+rule_files:
+  - ../../monitoring/prometheus/rules/kvm-host.yml
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'kvm_lab_md_expected{job="node",host="healthy-collector",device="md0"}'
+        values: '1+0x12'
+      - series: 'node_scrape_collector_success{job="node",host="healthy-collector",collector="mdadm"}'
+        values: '1+0x12'
+      - series: 'kvm_lab_md_expected{job="node",host="failed-collector",device="md0"}'
+        values: '1+0x12'
+      - series: 'node_scrape_collector_success{job="node",host="failed-collector",collector="mdadm"}'
+        values: '0+0x12'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: HostRaidUnavailable
+        exp_alerts:
+          - exp_labels: {job: node, host: healthy-collector, device: md0, severity: critical, signal: raid}
+            exp_annotations:
+              summary: "Expected RAID md0 appears unavailable on healthy-collector. Verify mdstat."
+      - eval_time: 3m
+        alertname: HostRaidTelemetryUnavailable
+        exp_alerts:
+          - exp_labels: {host: failed-collector, severity: warning, signal: telemetry}
+            exp_annotations:
+              summary: "Expected RAID arrays on failed-collector cannot be verified by the mdadm collector"

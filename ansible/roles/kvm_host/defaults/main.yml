@@ -1,15 +1,18 @@
 kvm_host_provision_approved: false
 kvm_host_admin_user: ops
 kvm_host_admin_keys: []
+kvm_host_admin_passwordless_sudo: false
 kvm_host_ssh_port: 22
 kvm_host_management_cidrs: []
 kvm_host_input_policy: drop
 kvm_host_scrape_cidrs: []
 kvm_host_metrics_address: 127.0.0.1
 kvm_host_node_port: 9100
-kvm_host_node_version_pattern: '1.9.0-1*'
+kvm_host_node_version_pattern: "{{ kvm_host_node_version_by_release[ansible_facts.distribution_major_version] }}"
 kvm_host_libvirt_port: 9177
 kvm_host_libvirt_version: '2.6.2'
+kvm_host_libvirt_checksum: '6a1dc4a2c451d2dc768bfd0a9838a0268a5da9bd786d17a60dd7ab4ececbaac5'
+kvm_host_allow_packaged_guest_nat: false
 kvm_host_chrony_pools: [debian.pool.ntp.org]
 kvm_host_journal_max: 512M
 kvm_host_probe_targets: []

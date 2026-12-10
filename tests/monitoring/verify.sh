@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 compose=(docker compose -f monitoring/docker-compose.test.yml --project-name kvm-lab-alert-fixture)
-evidence=tests/evidence/simulated-alerts
+evidence=${KVM_LAB_ALERT_EVIDENCE_DIR:-tests/evidence/simulated-alerts}
 mkdir -p "$evidence"
 samples=$(mktemp -d)
 cleanup() {

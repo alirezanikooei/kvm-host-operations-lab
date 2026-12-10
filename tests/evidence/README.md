@@ -1,5 +1,7 @@
 # Validation record
 
+The [role review](role-review/README.md) includes the release matrix, updated alert evidence and firewall checks for the Debian 12/13 revision. The original Debian 13 captures are retained below.
+
 These captures come from the original validation run. Host, service, volume and metric identifiers were normalized for this public edition. Outcomes, timings and alert states were preserved. The renamed role was syntax-checked separately.
 
 Validation ran on December 8, 2026 on a Debian 13.8 GenericCloud guest named `kvm-lab-debian13-test`. The guest has 4 vCPUs, 8 GiB RAM and a new 40 GiB LVM volume. SSH used an existing private libvirt NAT network through a bastion. The verified official image build, filesystem headroom and boot correction are recorded in [discovery.txt](discovery.txt). The physical host and existing VMs retained their configuration.

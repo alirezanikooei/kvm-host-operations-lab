@@ -1,4 +1,4 @@
-# Isolated Debian 13 lab
+# Isolated Debian validation
 
 ## Discovery and go/no-go
 
@@ -6,7 +6,7 @@ Read-only through `ssh lab-hypervisor`: identify the OS, CPU allocation and curr
 
 ## Verified image and boot
 
-Use a versioned official Debian 13 GenericCloud amd64 QCOW2 build under the Debian Cloud Team trixie directory. Download the exact matching `SHA512SUMS` over TLS and verify the selected filename before importing. If the build publishes a detached signature, verify it with the Debian Cloud team's independently trusted signing key. Keep the build URL and matching hash in sanitized test evidence. [Official cloud images and verification guidance](https://cdimage.debian.org/cdimage/cloud/)
+Use an official Debian GenericCloud amd64 QCOW2 from the Debian Cloud Team's Bookworm or Trixie directory. Select a versioned build where available. Download the exact matching `SHA512SUMS` over TLS and verify the selected filename before importing. If the build publishes a detached signature, verify it with the Debian Cloud team's independently trusted signing key. Keep the build URL and matching hash in sanitized test evidence. [Official cloud images and verification guidance](https://cdimage.debian.org/cdimage/cloud/)
 
 ```bash
 # Run in the new guest's private staging directory using the selected versioned build URL.
@@ -34,6 +34,8 @@ ssh_pwauth: false
 
 Boot the guest and obtain the address via the console, lease table or guest agent already supported by the platform. Verify the VM's SSH host key via the guest console. Use the existing private path or `ProxyJump lab-hypervisor` and retain strict host key checking. Record the guest OS, resource configuration, approved path and redacted connection evidence. On the guest, inspect the VMX/SVM flags and /dev/kvm, then use the transient KVM smoke test. A CPU flag or module parameter alone does not prove nested acceleration.
 
-## Validation deployment
+For a headless QEMU lab, use a fresh QCOW2 overlay with the verified image as its backing file. The NoCloud ISO may also be attached as a read-only VirtIO disk. This is useful when an older cloud kernel does not expose the emulated optical drive. An SSH forward bound to localhost is enough for a local controller.
+
+## Original validation deployment
 
 The test used firmware already installed on the hypervisor, a 40 GiB raw LVM volume created solely for this VM, and the existing libvirt NAT network. The verified QCOW2 was converted to the freshly zeroed volume while the VM was stopped. The first attempt used legacy firmware and looped at GRUB. Switching the guest definition to OVMF UEFI resolved the boot issue. The role ran inside the resulting guest. The trusted serial console supplied its public SSH host-key fingerprint, which was matched against the key fetched through the bastion.

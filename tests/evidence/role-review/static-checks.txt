@@ -1,0 +1,49 @@
+2026-12-10T13:08:18Z
+/tmp/kvm-lint.j5Xhx8/venv/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+playbook: ansible/site.yml
+/tmp/kvm-lint.j5Xhx8/venv/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: oneline has been deprecated. Use another callback plugin, or vendor and/or move the oneline callback to a collection. This feature will be removed from ansible-core version 2.23.
+Origin: <unknown>
+
+oneline
+
+[DEPRECATION WARNING]: tree has been deprecated. Use another callback plugin, or vendor and/or move the tree callback to a collection. This feature will be removed from ansible-core version 2.23.
+Origin: <unknown>
+
+tree
+
+[WARNING]: Falling back to Ansible unique filter as Jinja2 one failed: 'ansible_user' is undefined
+
+Passed: 0 failure(s), 0 warning(s) in 9 files processed of 9 encountered. Profile 'basic' was required, but 'production' profile passed.
+Yamllint passed.
+Shell syntax checks passed.
+test_failed_target_is_not_published_as_packet_loss (test_probe.ProbeTest.test_failed_target_is_not_published_as_packet_loss) ... simulated fping error
+ok
+test_incomplete_probe_is_an_error (test_probe.ProbeTest.test_incomplete_probe_is_an_error) ... ok
+test_partial_loss (test_probe.ProbeTest.test_partial_loss) ... ok
+test_unreachable (test_probe.ProbeTest.test_unreachable) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+OK
+  SUCCESS
+
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/kvm-host.yml
+  SUCCESS: 18 rules found
+
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 4 inhibit rules
+ - 2 receivers
+ - 0 templates

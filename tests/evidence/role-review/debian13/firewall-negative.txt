@@ -1,0 +1,9 @@
+PING 192.0.2.1 (192.0.2.1) 56(84) bytes of data.
+64 bytes from 192.0.2.1: icmp_seq=1 ttl=64 time=0.051 ms
+
+--- 192.0.2.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.051/0.051/0.051/0.000 ms
+Source outside allowlists: TCP port 22 timed out under the firewall policy.
+Source outside allowlists: TCP port 9100 timed out under the firewall policy.
+Source outside allowlists: TCP port 9177 timed out under the firewall policy.

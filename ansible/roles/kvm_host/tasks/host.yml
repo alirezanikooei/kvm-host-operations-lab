@@ -1,8 +1,6 @@
 - name: Create administrative account
   ansible.builtin.user:
     name: "{{ kvm_host_admin_user }}"
-    groups: sudo
-    append: true
     shell: /bin/bash
     create_home: true
     password_lock: true
@@ -13,12 +11,19 @@
     key: "{{ kvm_host_admin_keys | join('\n') }}"
     exclusive: "{{ kvm_host_admin_user != ansible_user }}"
 
-- name: Grant sudo to the key-authenticated operator
+- name: Grant passwordless sudo to the operator when explicitly requested
   ansible.builtin.copy:
     dest: /etc/sudoers.d/91-kvm-lab-operator
     content: "{{ kvm_host_admin_user }} ALL=(ALL:ALL) NOPASSWD: ALL\n"
     mode: '0440'
     validate: /usr/sbin/visudo -cf %s
+  when: kvm_host_admin_passwordless_sudo | bool
+
+- name: Remove the role's sudo grant when the operator is unprivileged
+  ansible.builtin.file:
+    path: /etc/sudoers.d/91-kvm-lab-operator
+    state: absent
+  when: not kvm_host_admin_passwordless_sudo | bool
 
 - name: Save existing managed SSH configuration for rollback
   ansible.builtin.stat:
@@ -89,14 +94,14 @@
 
 - name: Create service configuration directories
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ item.path }}"
     state: directory
     owner: root
-    group: root
-    mode: '0755'
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
   loop:
-    - /etc/systemd/journald.conf.d
-    - /var/log/journal
+    - {path: /etc/systemd/journald.conf.d, group: root, mode: '0755'}
+    - {path: /var/log/journal, group: systemd-journal, mode: '2755'}
 
 - name: Configure persistent bounded journald storage
   ansible.builtin.template:

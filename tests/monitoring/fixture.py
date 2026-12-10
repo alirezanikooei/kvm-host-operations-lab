@@ -12,6 +12,7 @@ node_md_disks{device="md0",state="active"} 1
 node_md_disks_required{device="md0"} 2
 # TYPE node_md_state gauge
 node_md_state{device="md0",state="active"} 1
+node_scrape_collector_success{collector="mdadm"} 1
 kvm_lab_md_expected{device="md0"} 1
 kvm_lab_domain_expected_running{domain="simulated-vm"} 1
 """,

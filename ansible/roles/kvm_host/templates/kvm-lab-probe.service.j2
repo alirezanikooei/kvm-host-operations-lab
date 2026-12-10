@@ -6,7 +6,7 @@ After=network-online.target
 Type=oneshot
 User=kvm-lab-probe
 Group=kvm-lab-probe
-ExecStart=/usr/bin/python3 /usr/local/lib/kvm-lab/icmp-probe.py /etc/kvm-lab-probe-targets.json {{ kvm_host_textfile_dir }}/probe/icmp.prom
+ExecStart=/usr/bin/python3 /usr/local/lib/kvm-lab/icmp-probe.py /etc/kvm-lab-probe-targets.json {{ kvm_host_textfile_dir }}/icmp.prom
 TimeoutStartSec=20s
 Environment=LC_ALL=C
 NoNewPrivileges=true
@@ -14,4 +14,4 @@ CapabilityBoundingSet=CAP_NET_RAW
 AmbientCapabilities=CAP_NET_RAW
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths={{ kvm_host_textfile_dir }}/probe
+ReadWritePaths={{ kvm_host_textfile_dir }}

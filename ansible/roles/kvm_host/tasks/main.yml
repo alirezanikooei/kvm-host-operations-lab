@@ -2,19 +2,18 @@
   ansible.builtin.assert:
     that:
       - kvm_host_provision_approved | bool
-      - inventory_hostname != 'lab-hypervisor'
-      - (ansible_host | default('')) != 'lab-hypervisor'
-      - ansible_facts.hostname != 'lab-hypervisor'
       - ansible_facts.distribution == 'Debian'
-      - ansible_facts.distribution_major_version == '13'
+      - ansible_facts.distribution_major_version in kvm_host_libvirt_packages_by_release
       - ansible_facts.architecture == 'x86_64'
       - ansible_facts.service_mgr == 'systemd'
       - kvm_host_admin_user is match('^[a-z_][a-z0-9_-]{0,30}$')
       - kvm_host_admin_user != 'root'
       - (ansible_user | default('root')) != 'root'
+      - (ansible_connection | default('ssh')) in ['ssh', 'ansible.builtin.ssh']
       - kvm_host_admin_keys | length > 0
       - kvm_host_input_policy in ['drop', 'accept']
       - kvm_host_libvirt_version is match('^[0-9]+[.][0-9]+[.][0-9]+$')
+      - kvm_host_libvirt_checksum is match('^[0-9a-f]{64}$')
       - kvm_host_journal_max is match('^[1-9][0-9]*[MG]$')
       - kvm_host_chrony_pools | reject('match', '^[a-zA-Z0-9.-]+$') | list | length == 0
       - kvm_host_chrony_pools | length > 0
@@ -57,9 +56,35 @@
   check_mode: false
   changed_when: false
 
+- name: Confirm a fresh key-only connection before changing access policy
+  ansible.builtin.import_tasks: ssh_probe.yml
+
+- name: Discover competing host firewall services before changing packages
+  ansible.builtin.service_facts:
+
+- name: Require a dedicated firewall owner
+  ansible.builtin.assert:
+    that:
+      - (ansible_facts.services.get(item, {})).get('state') != 'running'
+      - (ansible_facts.services.get(item, {})).get('status') not in ['enabled', 'enabled-runtime']
+    fail_msg: "{{ item }} already manages host firewall policy. Integrate these rules with the existing owner before provisioning."
+  loop: [nftables.service, ufw.service, firewalld.service, iptables.service, ip6tables.service, netfilter-persistent.service]
+
+- name: Detect the KVM accelerator
+  ansible.builtin.stat:
+    path: /dev/kvm
+  register: kvm_host_kvm_device
+
+- name: Require KVM hardware acceleration
+  ansible.builtin.assert:
+    that: kvm_host_kvm_device.stat.ischr | default(false)
+    fail_msg: "KVM requires /dev/kvm. Enable CPU virtualization and load the vendor KVM module if needed."
+
 - name: Install Debian packages with service autostart suppressed for new packages
   ansible.builtin.apt:
-    name: "{{ kvm_host_base_packages + ['prometheus-node-exporter=' ~ kvm_host_node_version_pattern] }}"
+    name: >-
+      {{ kvm_host_base_packages + kvm_host_libvirt_packages_by_release[ansible_facts.distribution_major_version]
+         + ['prometheus-node-exporter=' ~ kvm_host_node_version_pattern] }}
     state: present
     install_recommends: false
     update_cache: true
@@ -74,3 +99,7 @@
 
 - name: Configure libvirt and exporters
   ansible.builtin.import_tasks: monitoring.yml
+
+- name: Verify key-only SSH through the deployed firewall
+  ansible.builtin.import_tasks: ssh_probe.yml
+  when: not ansible_check_mode

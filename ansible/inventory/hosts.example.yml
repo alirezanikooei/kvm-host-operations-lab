@@ -2,10 +2,11 @@ all:
   children:
     kvm_hosts:
       hosts:
-        kvm-lab-debian13-test:
+        debian-kvm-host:
           ansible_host: 192.0.2.10
           ansible_user: debian
           kvm_host_provision_approved: false
           kvm_host_admin_keys: []
+          kvm_host_admin_passwordless_sudo: false
           kvm_host_management_cidrs: [192.0.2.20/32]
           kvm_host_probe_targets: []

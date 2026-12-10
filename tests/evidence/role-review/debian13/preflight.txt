@@ -1,0 +1,4 @@
+status: done
+kvm-lab-debian13-test
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+DEBIAN_VERSION_FULL=13.8

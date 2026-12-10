@@ -1,0 +1,26 @@
+Confirmed a new boot ID and reconnected with the verified SSH host key.
+ssh.service active
+kvm-lab-firewall.service active
+libvirtd.socket active
+libvirtd-ro.socket active
+kvm-lab-node-exporter.service active
+kvm-lab-libvirt-exporter.service active
+table inet kvm_lab_host {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iifname "lo" accept
+		ct state established,related accept
+		ct state invalid drop
+		ip protocol icmp accept
+		meta l4proto ipv6-icmp accept
+		udp sport 67 udp dport 68 accept
+		ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
+		ip saddr 10.0.2.2 tcp dport 22 accept
+		tcp dport { 22, 9100, 9177 } drop
+	}
+}
+node_exporter_build_info{branch="debian/sid",goarch="amd64",goos="linux",goversion="go1.24.4",revision="1.9.0-1+b4",tags="unknown",version="1.9.0"} 1
+libvirt_up 1
+No ordering cycle found in the current systemd boot journal.
+ Name   State   Autostart   Persistent
+----------------------------------------

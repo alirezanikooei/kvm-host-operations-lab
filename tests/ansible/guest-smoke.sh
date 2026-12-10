@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Execute as root only inside the isolated Debian VM after provisioning.
 set -euo pipefail
-test "$(hostname -s)" = kvm-lab-debian13-test
-grep -E '(^ID=debian|^VERSION_ID="13")' /etc/os-release
+expected_host=${1:?Provide the isolated test host name}
+test "$(hostname -s)" = "$expected_host"
+grep -q '^ID=debian$' /etc/os-release
+grep -E '^VERSION_ID="(12|13)"$' /etc/os-release
 virt-host-validate qemu || validation_status=$?
 printf 'virt-host-validate status: %s\n' "${validation_status:-0}"
 systemctl is-active chrony kvm-lab-firewall kvm-lab-node-exporter kvm-lab-libvirt-exporter libvirtd-ro.socket

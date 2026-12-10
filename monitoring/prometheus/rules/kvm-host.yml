@@ -47,14 +47,26 @@ groups:
           summary: "Active RAID {{ $labels.device }} has fewer members than configured on {{ $labels.host }}"
       - alert: HostRaidUnavailable
         expr: |
-          (kvm_lab_md_expected{job="node"} == 1)
-            unless on(host, device)
-            ((node_md_state{job="node",state="active"} == 1)
-              and on(host, device) (node_md_disks{job="node",state="active"} > 0))
+          (
+            (kvm_lab_md_expected{job="node"} == 1)
+              unless on(host, device)
+              ((node_md_state{job="node",state="active"} == 1)
+                and on(host, device) (node_md_disks{job="node",state="active"} > 0))
+          )
+          and on(host) (node_scrape_collector_success{job="node",collector="mdadm"} == 1)
         for: 2m
         labels: {severity: critical, signal: raid}
         annotations:
           summary: "Expected RAID {{ $labels.device }} appears unavailable on {{ $labels.host }}. Verify mdstat."
+
+      - alert: HostRaidTelemetryUnavailable
+        expr: |
+          count by(host) (kvm_lab_md_expected{job="node"} == 1)
+            unless on(host) (node_scrape_collector_success{job="node",collector="mdadm"} == 1)
+        for: 2m
+        labels: {severity: warning, signal: telemetry}
+        annotations:
+          summary: "Expected RAID arrays on {{ $labels.host }} cannot be verified by the mdadm collector"
 
       - alert: HostLoadHigh
         expr: |
@@ -131,7 +143,7 @@ groups:
       - alert: HostNodeTelemetryDown
         expr: up{job="node"} == 0
         for: 2m
-        labels: {severity: critical, signal: telemetry}
+        labels: {severity: warning, signal: telemetry}
         annotations:
           summary: "Node scrape down on {{ $labels.host }}. Check reachability and exporter."
       - alert: HostLibvirtTelemetryDown

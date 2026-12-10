@@ -6,9 +6,6 @@ kvm_host_base_packages:
   - libvirt-clients
   - libvirt-daemon-driver-qemu
   - libvirt-daemon
-  - libvirt-daemon-driver-storage
-  - libvirt-daemon-log
-  - libvirt-daemon-lock
   - mdadm
   - nftables
   - nvme-cli
@@ -19,6 +16,17 @@ kvm_host_base_packages:
   - smartmontools
   - sudo
   - sysstat
+kvm_host_libvirt_packages_by_release:
+  '12':
+    - libvirt-daemon-system
+  '13':
+    - libvirt-daemon-driver-network
+    - libvirt-daemon-driver-storage
+    - libvirt-daemon-log
+    - libvirt-daemon-lock
+kvm_host_node_version_by_release:
+  '12': '1.5.0-1*'
+  '13': '1.9.0-1*'
 kvm_host_libvirt_sockets:
   - virtlogd.socket
   - virtlockd.socket

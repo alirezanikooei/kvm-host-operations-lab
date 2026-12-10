@@ -1,0 +1,79 @@
+ops
+Operator login works without default sudo grant
+VERSION_ID="13"
+  QEMU: Checking for hardware virtualization                                 : PASS
+  QEMU: Checking if device '/dev/kvm' exists                                 : PASS
+  QEMU: Checking if device '/dev/kvm' is accessible                          : PASS
+  QEMU: Checking if device '/dev/vhost-net' exists                           : PASS
+  QEMU: Checking if device '/dev/net/tun' exists                             : PASS
+  QEMU: Checking for cgroup 'cpu' controller support                         : PASS
+  QEMU: Checking for cgroup 'cpuacct' controller support                     : PASS
+  QEMU: Checking for cgroup 'cpuset' controller support                      : PASS
+  QEMU: Checking for cgroup 'memory' controller support                      : PASS
+  QEMU: Checking for cgroup 'devices' controller support                     : PASS
+  QEMU: Checking for cgroup 'blkio' controller support                       : PASS
+  QEMU: Checking for device assignment IOMMU support                         : WARN (No ACPI DMAR table found, IOMMU either disabled in BIOS or not supported by this hardware platform)
+  QEMU: Checking for secure guest support                                    : WARN (Unknown if this platform has Secure Guest support)
+virt-host-validate status: 0
+active
+active
+active
+active
+active
+Reference ID    : 8B904738 (139-144-71-56.ip.linodeusercontent.com)
+Stratum         : 3
+Ref time (UTC)  : Thu Dec 10 13:05:53 2026
+System time     : 0.000004310 seconds slow of NTP time
+Last offset     : +0.007592637 seconds
+RMS offset      : 0.007592637 seconds
+Frequency       : 23.789 ppm slow
+Residual freq   : +151.016 ppm
+Skew            : 1000000.000 ppm
+Root delay      : 0.138751984 seconds
+Root dispersion : 62.285274506 seconds
+Update interval : 1.4 seconds
+Leap status     : Normal
+table inet kvm_lab_host {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iifname "lo" accept
+		ct state established,related accept
+		ct state invalid drop
+		ip protocol icmp accept
+		meta l4proto ipv6-icmp accept
+		udp sport 67 udp dport 68 accept
+		ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
+		ip saddr 10.0.2.2 tcp dport 22 accept
+		tcp dport { 22, 9100, 9177 } drop
+	}
+}
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+authenticationmethods publickey
+ Id   Name   State
+--------------------
+
+node_exporter_build_info{branch="debian/sid",goarch="amd64",goos="linux",goversion="go1.24.4",revision="1.9.0-1+b4",tags="unknown",version="1.9.0"} 1
+node_textfile_scrape_error 0
+Domain 'kvm-lab-kvm-smoke-e3328b85-5f9f-4802-95f5-40fed66b3c2d' created from /tmp/tmp.Rwg5NDIM5Y/domain.xml
+
+running
+
+kvm support: enabled
+
+
+kvm support: enabled
+libvirt_up 1
+libvirt_domain_info_state{domain="kvm-lab-kvm-smoke-e3328b85-5f9f-4802-95f5-40fed66b3c2d",state_desc="the domain is running"} 1
+error: Failed to suspend domain 'kvm-lab-kvm-smoke-e3328b85-5f9f-4802-95f5-40fed66b3c2d'
+
+error: operation forbidden: read only access prevents virDomainSuspend
+running
+
+Domain 'kvm-lab-kvm-smoke-e3328b85-5f9f-4802-95f5-40fed66b3c2d' destroyed
+
+ Name   State   Autostart   Persistent
+----------------------------------------
+
+kvm_lab_icmp_loss_ratio{target="10.0.2.2"} 0

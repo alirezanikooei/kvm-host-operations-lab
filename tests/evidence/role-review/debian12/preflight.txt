@@ -1,0 +1,4 @@
+
+status: done
+kvm-lab-debian12-test
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"

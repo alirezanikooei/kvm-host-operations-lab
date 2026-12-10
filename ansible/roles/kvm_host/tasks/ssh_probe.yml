@@ -1,0 +1,7 @@
+- name: Test a new public-key-only bootstrap connection
+  ansible.builtin.ping:
+  become: false
+  vars:
+    ansible_ssh_args: >-
+      -o BatchMode=yes -o PreferredAuthentications=publickey
+      -o ControlMaster=no -o ControlPath=none

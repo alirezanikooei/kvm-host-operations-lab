@@ -7,7 +7,7 @@ Requires=kvm-lab-firewall.service
 [Service]
 User=kvm-lab-node
 Group=kvm-lab-node
-ExecStart=/usr/bin/prometheus-node-exporter --web.listen-address={{ kvm_host_metrics_address }}:{{ kvm_host_node_port }} --collector.textfile.directory={{ kvm_host_textfile_dir }} --collector.textfile.directory={{ kvm_host_textfile_dir }}/probe
+ExecStart=/usr/bin/prometheus-node-exporter --web.listen-address={{ kvm_host_metrics_address }}:{{ kvm_host_node_port }} --collector.textfile.directory={{ kvm_host_textfile_dir }}
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=strict
